@@ -45,7 +45,7 @@ for (const [key, text] of pages) {
     .replace('<h1>Log in</h1>', `<h1>Log in</h1>${chooser}`)
     .replace(/<div class="demo">.*?<\/div>/, '<div class="demo">Preview with sample data. People, scores and testimonials are not real, and forms do not save.</div>')
     .replace('<link rel="icon"', '<meta name="robots" content="noindex"><link rel="icon"')
-    .replace('<script src="/app.js" defer></script>', `<script src="/app.js" defer></script><script src="/preview.js" data-base="${base}" defer></script>`)
+    .replace(/<script src="\/app\.js[^>]*><\/script>/, (tag) => `${tag}<script src="/preview.js" data-base="${base}" defer></script>`)
     .replace(/\b(href|src|action)="(\/[^"]*)"/g, (_m, a, h) => {
       if (isFile(h)) return `${a}="${base}${h.slice(1)}"`;
       const hash = h.includes('#') ? h.slice(h.indexOf('#')) : '', p = place(unesc(h));

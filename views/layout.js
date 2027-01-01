@@ -1,6 +1,13 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { html, youtubeId } from '../lib/html.js';
 import { COLORS } from '../lib/content.js';
 
+// A short code that changes when the styles or scripts change, so browsers never keep an old copy.
+const version = (() => {
+  try { return ['styles.css', 'app.js'].reduce((h, f) => h.update(readFileSync(new URL(`../public/${f}`, import.meta.url))), createHash('sha256')).digest('hex').slice(0, 8); }
+  catch { return (process.env.VERCEL_GIT_COMMIT_SHA || '1').slice(0, 8); } // Vercel serves public files separately
+})();
 const NAV = [['/modules', 'Modules'], ['/professor', 'Professor'], ['/standings', 'Standings'], ['/testimonials', 'Testimonials'], ['/pricing', 'Pricing']];
 export const MESSAGES = {
   saved: 'Changes saved.', created: 'Created.', deleted: 'Deleted.', declined: 'Request marked as declined.',
@@ -19,7 +26,7 @@ export function page(ctx, { title, desc, body, side, wide }) {
 <meta name="theme-color" content="#102a43"><title>${title ? `${title} | Business on Board` : 'Business on Board | Learn business by running one'}</title>
 <meta name="description" content="${desc || 'Business on Board is an experiential business course by Prof. Mrityunjay Kumar Tiwary. Five modules, real decisions, one connected business.'}">
 ${side ? html`<meta name="robots" content="noindex">` : ''}
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script></head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/styles.css?v=${version}"><script src="/app.js?v=${version}" defer></script></head>
 <body class="${side ? 'app' : ''}"><a class="skip" href="#main">Skip to content</a>
 ${demo ? html`<div class="demo">Demo mode. People, teams, scores and testimonials shown here are sample data.</div>` : ''}
 <header class="top"><div class="wrap bar">${logo()}<nav class="main" aria-label="Main">${NAV.map(link)}</nav><div class="acct">${account}</div>

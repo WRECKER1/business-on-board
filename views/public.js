@@ -9,7 +9,7 @@ const board = () => html`<ol class="board">${MODULES.map((m) => html`<li class="
 const quoteCard = (t) => html`<figure class="quote"><blockquote>${t.quote}</blockquote>${video(t.video, `Testimonial from ${t.name}`)}<figcaption><b>${t.name}</b>${t.role ? html`<span>${t.role}</span>` : ''}</figcaption></figure>`;
 const cta = () => html`<section class="cta"><div class="wrap"><div><h2>Ready to get on board?</h2><p>Tell us which modules interest you. We will reply by email with the details.</p></div><a class="btn light" href="/enquire">Send a request</a></div></section>`;
 const ext = (url, label) => html`<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
-const press = () => html`<ul class="press">${PRESS.map((p) => html`<li><a href="${p.url}" target="_blank" rel="noopener"><b>${p.title}</b><img src="${p.logo}" alt="${p.name}" loading="lazy"></a></li>`)}</ul>`;
+const press = () => html`<ul class="press">${PRESS.map((p) => html`<li><a href="${p.url}" target="_blank" rel="noopener"><b>${p.title}</b><span class="by"><img src="${p.logo}" alt="${p.name}" width="120" height="36" loading="lazy"><span class="read">Read article</span></span></a></li>`)}</ul>`;
 const avatar = () => html`<div class="avatar" role="img" aria-label="Prof. Mrityunjay Kumar Tiwary">MT</div>`;
 
 export const home = (s, quotes) => html`
