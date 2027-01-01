@@ -1,10 +1,10 @@
 # Business on Board
 
-Course website with a participant portal and an admin area. Built with Node.js, Express and SQLite.
+Course website with a participant portal and an admin area. Built with Node.js, Express and SQLite (Turso when hosted).
 
 ## See the demo
 
-Install [Node.js](https://nodejs.org) 22.13 or newer, open a terminal in this folder, then run:
+Install [Node.js](https://nodejs.org) 22 or newer, open a terminal in this folder, then run:
 
 ```bash
 npm install
@@ -44,13 +44,31 @@ Without email settings, the site gives you a ready-made message to send yourself
 - Player rank uses points. Team rank uses the average of its members' points.
 - Public standings show first name and last initial. Participants can change or hide their name. Each cohort has a switch to keep standings private.
 
-## Put it online
+## Put it online with Vercel
 
-Use a host that runs Node or Docker and offers a **persistent disk** (for example Render, Railway, Fly.io or a VPS). Static hosts such as GitHub Pages or Netlify will not work, because logins need a server.
+Vercel does not keep files, so the data lives in a [Turso](https://turso.tech) database.
 
-- Set the values from `.env.example` in the host's settings, including `SITE_URL` and `TRUST_PROXY=1`.
-- Point `DB_PATH` at the persistent disk. Without one, all data is lost at each restart.
-- Use HTTPS, run a single instance, and back up the database regularly.
+1. **Create the database.** Sign up at Turso and create a database, in Mumbai if offered. Copy its URL (`libsql://...`) and create an access token with read and write access.
+2. **Import the site.** In Vercel choose **Add New > Project** and import this repository. Keep the default build settings.
+3. **Add environment variables** before you deploy:
+
+   | Name | Value |
+   | --- | --- |
+   | `TURSO_DATABASE_URL` | the database URL |
+   | `TURSO_AUTH_TOKEN` | the access token |
+   | `ADMIN_EMAIL` | the email you will log in with |
+   | `ADMIN_PASSWORD` | a temporary password, 10 characters or more |
+
+   Optional: `SITE_URL` (your final address), `CONTACT_EMAIL`, and the `SMTP_` settings from `.env.example`.
+4. **Deploy**, then log in at `/login`. You will be asked to choose a new password.
+
+If a setting is missing, the site says which one. Redeploy after changing any setting. Every push to `main` deploys again. Preview deployments use the same database if they share these settings, so limit them to Production if you want to keep previews separate.
+
+Vercel's free Hobby plan is for personal, non-commercial use. A paid course needs a Pro plan.
+
+### Other hosts
+
+A normal server or Docker host also works. Run `npm start` with `DB_PATH` on a persistent disk, or use the Turso settings. Set `TRUST_PROXY=1` behind a proxy.
 
 ## Edit the text
 
