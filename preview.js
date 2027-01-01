@@ -12,7 +12,7 @@ document.addEventListener('submit', (e) => {
   const form = e.target, data = new FormData(form), action = form.getAttribute('action');
   if (action === '/login') location.href = base + (/^admin/i.test(data.get('email')) ? 'admin/' : 'portal/');
   else if (action === '/logout') location.href = base;
-  else if (action === '/enquire') location.href = base + 'enquire/sent/';
+  else if (action === '/enquire') say('This is a preview, so your request was not sent.');
   else if (!form.method || form.method === 'get') {
     const root = location.pathname.slice(base.length).match(/^(standings|admin\/cohorts\/\d+)\//);
     if (!root) return say('Search and filters work on the real site, not in this preview.');
