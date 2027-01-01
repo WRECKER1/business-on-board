@@ -35,7 +35,7 @@ async function crawl(cookie, starts, allowed) {
 }
 const login = async (email) => (await fetch(`${origin}/login`, { method: 'POST', redirect: 'manual', headers: { origin }, body: new URLSearchParams({ email, password: 'demo-password' }) })).headers.getSetCookie()[0].split(';')[0];
 const mods = ['', 1, 2, 3, 4, 5];
-await crawl('', ['/', '/enquire/sent', ...[1, 2].flatMap((c) => mods.map((m) => `/standings?cohort=${c}&module=${m}`))], /^\/(?!admin|portal|password)/);
+await crawl('', ['/', ...[1, 2].flatMap((c) => mods.map((m) => `/standings?cohort=${c}&module=${m}`))], /^\/(?!admin|portal|password)/);
 await crawl(await login('participant@example.com'), ['/portal', '/password'], /^\/portal/);
 await crawl(await login('admin@example.com'), ['/admin', ...[1, 2].flatMap((c) => mods.map((m) => `/admin/cohorts/${c}?module=${m}`))], /^\/admin/);
 
@@ -43,7 +43,7 @@ const chooser = `<div class="panelbox"><p><b>Preview: choose a view</b></p><div 
 for (const [key, text] of pages) {
   const html = text
     .replace('<h1>Log in</h1>', `<h1>Log in</h1>${chooser}`)
-    .replace(/<div class="demo">.*?<\/div>/, '<div class="demo">Preview with sample data. People, scores and testimonials are not real, and forms do not save.</div>')
+    .replace(/<div class="demo">.*?<\/div>/, '')
     .replace('<link rel="icon"', '<meta name="robots" content="noindex"><link rel="icon"')
     .replace(/<script src="\/app\.js[^>]*><\/script>/, (tag) => `${tag}<script src="/preview.js" data-base="${base}" defer></script>`)
     .replace(/\b(href|src|action)="(\/[^"]*)"/g, (_m, a, h) => {
@@ -73,7 +73,7 @@ document.addEventListener('submit', (e) => {
   const form = e.target, data = new FormData(form), action = form.getAttribute('action');
   if (action === '/login') location.href = base + (/^admin/i.test(data.get('email')) ? 'admin/' : 'portal/');
   else if (action === '/logout') location.href = base;
-  else if (action === '/enquire') location.href = base + 'enquire/sent/';
+  else if (action === '/enquire') say('This is a preview, so your request was not sent.');
   else if (!form.method || form.method === 'get') {
     const root = location.pathname.slice(base.length).match(/^(standings|admin\\/cohorts\\/\\d+)\\//);
     if (!root) return say('Search and filters work on the real site, not in this preview.');
