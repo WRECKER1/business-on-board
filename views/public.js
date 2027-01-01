@@ -1,5 +1,5 @@
 import { html } from '../lib/html.js';
-import { MODULES, PLANS, FAQ, PRESS, COHORT_STATUS, num } from '../lib/content.js';
+import { MODULES, PLANS, FAQ, PRESS, PROFESSOR, COHORT_STATUS, num } from '../lib/content.js';
 import { video, team, pill, statusPill, options, empty, field } from './layout.js';
 import { publicName } from '../lib/db.js';
 
@@ -8,6 +8,8 @@ const SKILLS = [...new Set(MODULES.flatMap((m) => m.skills))];
 const board = () => html`<ol class="board">${MODULES.map((m) => html`<li class="t${m.id}"><a href="/modules/${m.slug}"><span class="n">${num(m.id)}</span><h3>${m.title}</h3><p>${m.line}</p><span class="go">View module</span></a></li>`)}</ol>`;
 const quoteCard = (t) => html`<figure class="quote"><blockquote>${t.quote}</blockquote>${video(t.video, `Testimonial from ${t.name}`)}<figcaption><b>${t.name}</b>${t.role ? html`<span>${t.role}</span>` : ''}</figcaption></figure>`;
 const cta = () => html`<section class="cta"><div class="wrap"><div><h2>Ready to get on board?</h2><p>Tell us which modules interest you. We will reply by email with the details.</p></div><a class="btn light" href="/enquire">Send a request</a></div></section>`;
+const ext = (url, label) => html`<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
+const press = () => html`<ul class="press">${PRESS.map((p) => html`<li><a href="${p.url}" target="_blank" rel="noopener"><b>${p.title}</b><img src="${p.logo}" alt="${p.name}" loading="lazy"></a></li>`)}</ul>`;
 const avatar = () => html`<div class="avatar" role="img" aria-label="Prof. Mrityunjay Kumar Tiwary">MT</div>`;
 
 export const home = (s, quotes) => html`
@@ -17,7 +19,7 @@ export const home = (s, quotes) => html`
 <p class="by">Created by <a href="/professor">Prof. Mrityunjay Kumar Tiwary</a>, IIM Lucknow</p></div>
 <div>${video(s.video1, s.video1_title, 'big')}<p class="cap">${s.video1_title}</p></div></div></section>
 <div class="wrap"><dl class="facts"><div><dt>5 modules</dt><dd>One connected business</dd></div><div><dt>Play in teams</dt><dd>Decide, compete and reflect together</dd></div><div><dt>Live standings</dt><dd>See how your cohort is performing</dd></div><div><dt>3 ways to join</dt><dd>Take one, three or all five</dd></div></dl></div>
-<nav class="tabs" aria-label="On this page"><div class="wrap"><a href="#about">About</a><a href="#modules">Modules</a><a href="#videos">Videos</a><a href="#professor">Professor</a><a href="#testimonials">Testimonials</a><a href="#faq">FAQ</a></div></nav>
+<nav class="tabs" aria-label="On this page"><div class="wrap"><a href="#about">About</a><a href="#modules">Modules</a><a href="#videos">Videos</a><a href="#professor">Professor</a><a href="#press">Press</a><a href="#testimonials">Testimonials</a><a href="#faq">FAQ</a></div></nav>
 <section id="about"><div class="wrap split"><div><h2>Business is connected. Your learning should be too.</h2><p class="lead">Most courses teach marketing, finance, operations and people one at a time. Real decisions never arrive that neatly.</p>
 <p>Here, you and your team run a business through game-based challenges. You commit resources, respond to rivals and live with the results. Then you step back and work out why it happened, so the lesson stays with you.</p></div>
 <div class="panel"><h3>What you’ll learn</h3><ul class="ticks"><li>Think like an owner, not only a specialist</li><li>Decide well with limited resources and incomplete information</li><li>See the financial effect of everyday choices</li><li>Negotiate deals that hold up over time</li><li>Learn from outcomes and improve your next move</li></ul></div></div>
@@ -25,7 +27,8 @@ export const home = (s, quotes) => html`
 <section id="modules" class="tint"><div class="wrap"><h2>Five modules, one journey</h2><p class="lead">Each module stands on its own. Together they give you the full picture of running a business.</p>${board()}</div></section>
 <section id="videos"><div class="wrap"><h2>See a game come to life</h2><p class="lead">Outpost is one of the games you can watch before you join. Start with the introduction at the top of this page, then see how the board is set up and how play unfolds.</p><div class="two">${[2, 3].map((i) => html`<div>${video(s[`video${i}`], s[`video${i}_title`])}<h3>${s[`video${i}_title`]}</h3></div>`)}</div></div></section>
 <section class="tint"><div class="wrap"><h2>How it works</h2><ol class="steps"><li><h3>Learn the rules</h3><p>Watch the rule video for your module so you arrive ready to play.</p></li><li><h3>Join your team</h3><p>You are placed in a cohort and a team. Agree on a plan together.</p></li><li><h3>Run the business</h3><p>Invest, trade, compete and adapt as the situation changes.</p></li><li><h3>Reflect and improve</h3><p>Check the standings, discuss what happened and take it into the next module.</p></li></ol></div></section>
-<section id="professor"><div class="wrap prof">${avatar()}<div><h2>Meet the professor</h2><h3>Prof. Mrityunjay Kumar Tiwary</h3><p class="muted">Finance &amp; Accounting, Indian Institute of Management Lucknow</p><p>Prof. Tiwary developed Business on Board to move management education beyond learning each function in isolation. Participants experience what it takes to run an organisation, then connect it to the concepts behind it.</p><a class="more" href="/professor">Read his story</a></div></div></section>
+<section id="professor"><div class="wrap prof">${avatar()}<div><h2>Meet the professor</h2><h3>Prof. Mrityunjay Kumar Tiwary</h3><p class="muted">${PROFESSOR.role}</p><p>A finance scholar trained at IIM Bangalore, with experience in investment banking, Prof. Tiwary created a board-game elective at IIM Lucknow that was named its Most Unconventional Course. Business on Board grows from the same idea: make the decisions first, then connect them to the concepts.</p><ul class="chips"><li>IIM Bangalore</li><li>CFA</li><li>FRM</li><li>Investment banking experience</li></ul><p class="gap"><a class="more" href="/professor">Read his story</a></p></div></div></section>
+<section id="press" class="presshome"><div class="wrap"><h2>In the press</h2><p class="lead">What others have written about learning business through board games.</p>${press()}</div></section>
 ${quotes.length ? html`<section id="testimonials" class="tint"><div class="wrap"><h2>What participants say</h2><div class="quotes">${quotes.map(quoteCard)}</div><a class="more" href="/testimonials">Read all testimonials</a></div></section>`
     : html`<section id="testimonials" class="tint"><div class="wrap"><h2>What participants say</h2><p class="lead">Testimonials from our cohorts will appear here soon.</p></div></section>`}
 <section id="faq"><div class="wrap narrow"><h2>Frequently asked questions</h2>${FAQ.map(([q, a]) => html`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`)}</div></section>${cta()}`;
@@ -44,14 +47,22 @@ export const moduleDetail = (m) => {
 <nav class="pager" aria-label="More modules">${prev ? html`<a href="/modules/${prev.slug}">← ${prev.title}</a>` : html`<span></span>`}${next ? html`<a href="/modules/${next.slug}">${next.title} →</a>` : ''}</nav></div></section>`;
 };
 
-export const professor = () => html`${head('Meet the professor', 'The teacher who turned the classroom into a boardroom.')}
-<section><div class="wrap prof">${avatar()}<div><h2>Prof. Mrityunjay Kumar Tiwary</h2><p class="muted">Finance &amp; Accounting, Indian Institute of Management Lucknow</p>
+const rows = (list) => html`<ul class="rows">${list.map(([t, d, u]) => html`<li><b>${u ? ext(u, t) : t}</b><span>${d}</span></li>`)}</ul>`;
+export const professor = () => html`${head('Meet the professor', 'The finance scholar who turned his classroom into a boardroom.')}
+<section><div class="wrap prof">${avatar()}<div><h2>Prof. Mrityunjay Kumar Tiwary</h2><p class="muted">${PROFESSOR.role}</p>
 <p class="lead">“Business is best understood when you experience the consequences of business decisions.”</p>
-<p>Prof. Tiwary is a faculty member in Finance and Accounting at IIM Lucknow, with research interests in banking, financial markets and accounting. He earned his PhD at IIM Bangalore.</p>
-<p>The idea behind his teaching began there. Friends drew him into regular rounds of board games, and the group would analyse each game afterwards. He noticed players applying management concepts without being told to, and went on to build a course around that insight.</p>
-<p>Business on Board carries it forward. Participants make the decisions first, then connect what happened to strategy, finance, negotiation and people.</p></div></div></section>
-<section class="tint"><div class="wrap"><h2>His teaching philosophy</h2><div class="three"><div><h3>Experience first</h3><p>A concept means more once you have needed it. Play comes before the explanation.</p></div><div><h3>Everything connects</h3><p>A decision that looks right for one function may create a problem for the whole organisation.</p></div><div><h3>Reflection makes it stick</h3><p>The discussion after the game is where a result becomes a lesson.</p></div></div></div></section>
-<section><div class="wrap narrow"><h2>In the press</h2><ul class="press">${PRESS.map(([src, t, u]) => html`<li><a href="${u}" target="_blank" rel="noopener">${t}</a><span>${src}</span></li>`)}</ul></div></section>${cta()}`;
+<p>Prof. Tiwary teaches finance and accounting at IIM Lucknow, where he joined the faculty in 2016. His research covers banking, financial markets and accounting, including how financial development shapes economic growth and how cryptocurrencies affect the wider system.</p>
+<p>Before academia he worked with financial research firms and in investment banking at Kotak Mahindra. He completed his doctorate-level Fellow Programme in Finance at IIM Bangalore, and holds the CFA and FRM qualifications. Away from work, he follows sport and political science.</p>
+<p>${ext(PROFESSOR.profile, 'IIM Lucknow profile')} &nbsp; ${ext(PROFESSOR.scholar, 'Google Scholar')}</p></div></div>
+<div class="wrap"><dl class="facts flat">${PROFESSOR.highlights.map(([t, d]) => html`<div><dt>${t}</dt><dd>${d}</dd></div>`)}</dl></div></section>
+<section class="tint"><div class="wrap split"><div><h2>From game night to classroom</h2>
+<p>As a doctoral student in Bangalore, he preferred outdoor sport. Friends who loved board games kept inviting him along, and he was soon hooked. Talking through each game afterwards, he noticed that they were using the same ideas he was studying in management.</p>
+<p>So he worked backwards. He spent a year and a half building a course around games, changing rules, running trials with volunteers, and turning games made for four or five people into team challenges for classes of 25 to 60.</p>
+<p>The result was Business Simulation, a final-term elective at IIM Lucknow. Each group appoints a CEO, shares out roles and debates every move. It was named the campus’s Most Unconventional Course.</p></div>
+<blockquote class="pull"><p>“Generally board games are made for fun, but here, the goal is to learn while having fun.”</p><cite>Prof. Tiwary, speaking to ${ext(PRESS[1].url, 'Careerindia')} in 2021</cite></blockquote></div></section>
+<section><div class="wrap two cols"><div><h2>Career</h2><ol class="timeline">${PROFESSOR.career.map(([y, t, d]) => html`<li><time>${y}</time><b>${t}</b><span>${d}</span></li>`)}</ol></div><div><h2>Education</h2>${rows(PROFESSOR.education)}</div></div></section>
+<section class="tint"><div class="wrap two cols"><div><h2>Selected research</h2>${rows(PROFESSOR.papers)}</div><div><h2>Areas of expertise</h2><h3>Teaches</h3><ul class="chips">${PROFESSOR.teaches.map((x) => html`<li>${x}</li>`)}</ul><h3 class="gap">Researches</h3><ul class="chips">${PROFESSOR.research.map((x) => html`<li>${x}</li>`)}</ul></div></div></section>
+<section><div class="wrap"><h2>In the press</h2>${press()}</div></section>${cta()}`;
 
 export const pricing = () => html`${head('Choose how far you want to go', 'Three ways to join. Send a request and we will email you the fee and cohort details personally.')}
 <section><div class="wrap plans">${Object.entries(PLANS).map(([k, p]) => html`<article class="plan ${k}"><h2>${p.name}</h2><p class="big">${p.count} <span>${p.count === 1 ? 'module' : 'modules'}</span></p><div class="pips" aria-hidden="true">${MODULES.map((m) => html`<i class="${m.id <= p.count ? 'on' : ''}"></i>`)}</div><p>${p.tag}</p><ul class="ticks">${p.points.map((x) => html`<li>${x}</li>`)}</ul><a class="btn ${k === 'advanced' ? '' : 'ghost'}" href="/enquire?plan=${k}">Request details</a></article>`)}</div></section>
