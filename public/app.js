@@ -18,7 +18,7 @@ document.addEventListener('click', (e) => {
   }
 });
 document.addEventListener('submit', (e) => { const q = e.target.dataset.confirm; if (q && !confirm(q)) e.preventDefault(); });
-document.addEventListener('change', (e) => { if (e.target.matches('[data-autosubmit]')) e.target.form.submit(); });
+document.addEventListener('change', (e) => { if (e.target.matches('[data-autosubmit]')) e.target.form.requestSubmit(); });
 document.querySelectorAll('.video img').forEach((i) => {
   const gone = () => i.remove();
   if (i.complete && !i.naturalWidth) gone(); else i.addEventListener('error', gone);
