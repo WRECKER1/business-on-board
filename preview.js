@@ -6,12 +6,19 @@ const say = (text) => {
   const w = document.createElement('div'); w.className = 'wrap'; w.textContent = text; f.append(w);
   document.querySelector('.top').append(f);
 };
+if (location.pathname === base + 'enquire/' && location.search) {
+  const q = new URLSearchParams(location.search), on = (name) => document.querySelectorAll('[name="' + name + '"]').forEach((i) => { i.checked = q.getAll(name).includes(i.value); });
+  if (q.has('plan')) on('plan');
+  on('modules');
+  dispatchEvent(new Event('pageshow'));
+}
 document.addEventListener('submit', (e) => {
   if (e.defaultPrevented) return;
   e.preventDefault();
   const form = e.target, data = new FormData(form), action = form.getAttribute('action');
   if (action === '/login') location.href = base + (/^admin/i.test(data.get('email')) ? 'admin/' : 'portal/');
   else if (action === '/logout') location.href = base;
+  else if (action === '/enquire' && form.method === 'get') location.href = base + 'enquire/?' + new URLSearchParams(data);
   else if (action === '/enquire') say('This is a preview, so your request was not sent.');
   else if (!form.method || form.method === 'get') {
     const root = location.pathname.slice(base.length).match(/^(standings|admin\/cohorts\/\d+)\//);

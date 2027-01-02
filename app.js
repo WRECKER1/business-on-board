@@ -36,3 +36,27 @@ document.querySelectorAll('form[data-plan]').forEach((form) => {
   };
   plan.addEventListener('change', () => sync(true)); boxes.forEach((b) => b.addEventListener('change', () => sync())); sync(true);
 });
+// Visitors' module picker: step 1 sets how many, step 2 which ones.
+document.querySelectorAll('[data-picker]').forEach((root) => {
+  const plans = [...root.querySelectorAll('[name="plan"]')], boxes = [...root.querySelectorAll('[name="modules"]')];
+  const put = (sel, text) => { const el = root.closest('form').querySelector(sel); if (el) el.textContent = text; };
+  let mine = []; // the visitor's own picks, oldest first, kept while "All 5" is selected
+  const draw = () => {
+    const plan = plans.find((p) => p.checked) || plans[0], max = Number(plan.dataset.count), all = max === boxes.length;
+    if (!all) mine = mine.slice(0, max);
+    const on = boxes.filter((b) => all || mine.includes(b)), left = max - on.length;
+    boxes.forEach((b) => { b.checked = on.includes(b); b.disabled = all || (max > 1 && !left && !b.checked); });
+    put('[data-step]', all ? 'All five are included' : left === max ? (max === 1 ? 'Pick any one' : 'Pick any three') : left ? `Pick ${left} more` : max === 1 ? 'Your module is set' : 'Your modules are set. Untick one to swap it.');
+    put('[data-plan-name]', `${plan.dataset.name}: ${all ? `all ${max}` : max} ${max === 1 ? 'module' : 'modules'}`);
+    put('[data-picked]', on.length ? `${on.map((b) => b.dataset.title).join(', ')}.${left ? ` ${left} more to pick.` : ''}` : `${plan.dataset.tag} Nothing picked yet.`);
+  };
+  const read = () => { const plan = plans.find((p) => p.checked); if (Number(plan?.dataset.count) !== boxes.length) mine = boxes.filter((b) => b.checked); draw(); };
+  plans.forEach((p) => p.addEventListener('change', draw));
+  boxes.forEach((b) => b.addEventListener('change', () => {
+    mine = mine.filter((x) => x !== b);
+    if (b.checked) mine = plans[0].checked ? [b] : [...mine, b]; // with one module, a new pick replaces the old one
+    draw();
+  }));
+  addEventListener('pageshow', read); // also covers coming back with the Back button
+  read();
+});
