@@ -31,6 +31,7 @@ test('public pages load and never mention an amount', async () => {
   for (const p of ['/', '/modules', '/modules/strategy', '/professor', '/pricing', '/standings', '/testimonials', '/enquire', '/login', '/privacy']) {
     const r = await client()(p);
     assert.equal(r.status, 200, p);
+    assert.doesNotMatch(r.text, /youtu\.be|youtube[\w-]*\.com|ytimg|data-video=|<iframe/i, `${p} shows a video to visitors`);
     assert.doesNotMatch(r.text, /₹|\bINR\b|\bRs\.?\s?\d|\$\d/, p);
   }
   assert.equal((await client()('/nope')).status, 404);
@@ -83,6 +84,10 @@ test('request, approval, first login, scores and standings', async () => {
   // every signed-in page opens
   for (const p of ['', '/requests', '/requests/1', '/participants', '/participants/new', `/participants/${u1}`, '/cohorts', '/cohorts/1', '/resources', '/resources?edit=1', '/announcements', '/testimonials', '/settings']) assert.equal((await admin(`/admin${p}`)).status, 200, p);
   for (const p of ['', '/resources', '/team', '/profile']) assert.equal((await ann(`/portal${p}`)).status, 200, p);
+
+  // introduction videos are on the participant's side of the login only
+  assert.equal((await ann('/portal/resources')).text.match(/data-video=/g).length, 3);
+  assert.match((await client()('/portal/resources')).to, /^\/login/);
 
   // private cohort disappears from the public page
   await admin('/admin/cohorts/1', { name: 'C1', status: 'active' });

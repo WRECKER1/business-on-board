@@ -5,30 +5,39 @@ import { publicName } from '../lib/db.js';
 
 const SKILLS = [...new Set(MODULES.flatMap((m) => m.skills))];
 
-const board = () => html`<ol class="board">${MODULES.map((m) => html`<li class="t${m.id}"><a href="/modules/${m.slug}"><span class="n">${num(m.id)}</span><h3>${m.title}</h3><p>${m.line}</p><span class="go">View module</span></a></li>`)}</ol>`;
+const board = () => html`<ol class="board">${MODULES.map((m) => html`<li class="t${m.id}"><a href="/modules/${m.slug}"><span class="n">${num(m.id)}</span><h3>${m.title}</h3><p class="focus">${m.themes.join(' + ')}</p><p>${m.line}</p><span class="go">View module</span></a></li>`)}</ol>`;
 const quoteCard = (t) => html`<figure class="quote"><blockquote>${t.quote}</blockquote>${video(t.video, `Testimonial from ${t.name}`)}<figcaption><b>${t.name}</b>${t.role ? html`<span>${t.role}</span>` : ''}</figcaption></figure>`;
 const cta = () => html`<section class="cta"><div class="wrap"><div><h2>Ready to get on board?</h2><p>Tell us which modules interest you. We will reply by email with the details.</p></div><a class="btn light" href="/enquire">Send a request</a></div></section>`;
 const ext = (url, label) => html`<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
 const press = () => html`<ul class="press">${PRESS.map((p) => html`<li><a href="${p.url}" target="_blank" rel="noopener"><b>${p.title}</b><span class="by"><img src="${p.logo}" alt="${p.name}" width="120" height="36" loading="lazy"><span class="read">Read article</span></span></a></li>`)}</ul>`;
 const avatar = () => html`<div class="avatar" role="img" aria-label="Prof. Mrityunjay Kumar Tiwary">MT</div>`;
 
+// A one-question taste of the course. Plain radio buttons, so it works without JavaScript.
+const MOVES = [
+  ['Buy the new machine', 'Output doubles. Sadly, orders don’t, and unsold stock now fills the warehouse. Who was talking to sales?'],
+  ['Launch a big campaign', 'Orders pour in and the factory can’t keep up. Customers are waiting, and a rival has noticed.'],
+  ['Keep the cash', 'You sleep well tonight. Then a rival takes your biggest customer. Was waiting the safe choice?'],
+];
+const firstMove = () => html`<fieldset class="move"><legend>Your first decision</legend><p>It’s your first morning in charge. You can afford one of these. What do you do?</p>
+${MOVES.map(([t], i) => html`<input type="radio" name="move" id="move${i + 1}"><label for="move${i + 1}">${t}</label>`)}
+<div class="outcomes" aria-live="polite">${MOVES.map(([, d]) => html`<p>${d} <b>Your move.</b></p>`)}</div></fieldset>`;
+
 export const home = (s, quotes) => html`
 <section class="hero"><div class="wrap"><div><h1>Don’t just study business. <em>Run one.</em></h1>
 <p>Business on Board puts you in charge. Make decisions, manage trade-offs, negotiate with rivals and see how strategy, money and people really fit together.</p>
 <div class="actions"><a class="btn light" href="/enquire">Enquire now</a><a class="btn line" href="/modules">Explore the modules</a></div>
 <p class="by">Created by <a href="/professor">Prof. Mrityunjay Kumar Tiwary</a>, IIM Lucknow</p></div>
-<div>${video(s.video1, s.video1_title, 'big')}<p class="cap">${s.video1_title}</p></div></div></section>
+${firstMove()}</div></section>
 <div class="wrap"><dl class="facts"><div><dt>5 modules</dt><dd>One connected business</dd></div><div><dt>Play in teams</dt><dd>Decide, compete and reflect together</dd></div><div><dt>Live standings</dt><dd>See how your cohort is performing</dd></div><div><dt>3 ways to join</dt><dd>Take one, three or all five</dd></div></dl></div>
-<nav class="tabs" aria-label="On this page"><div class="wrap"><a href="#about">About</a><a href="#modules">Modules</a><a href="#videos">Videos</a><a href="#professor">Professor</a><a href="#press">Press</a><a href="#testimonials">Testimonials</a><a href="#faq">FAQ</a></div></nav>
+<nav class="tabs" aria-label="On this page"><div class="wrap"><a href="#about">About</a><a href="#modules">Modules</a><a href="#professor">Professor</a><a href="#press">Press</a><a href="#testimonials">Testimonials</a><a href="#faq">FAQ</a></div></nav>
 <section id="about"><div class="wrap split"><div><h2>Business is connected. Your learning should be too.</h2><p class="lead">Most courses teach marketing, finance, operations and people one at a time. Real decisions never arrive that neatly.</p>
 <p>Here, you and your team run a business through game-based challenges. You commit resources, respond to rivals and live with the results. Then you step back and work out why it happened, so the lesson stays with you.</p></div>
 <div class="panel"><h3>What you’ll learn</h3><ul class="ticks"><li>Think like an owner, not only a specialist</li><li>Decide well with limited resources and incomplete information</li><li>See the financial effect of everyday choices</li><li>Negotiate deals that hold up over time</li><li>Learn from outcomes and improve your next move</li></ul></div></div>
 <div class="wrap"><h3>Skills you’ll practise</h3><ul class="chips">${SKILLS.map((k) => html`<li>${k}</li>`)}</ul></div></section>
 <section id="modules" class="tint"><div class="wrap"><h2>Five modules, one journey</h2><p class="lead">Each module stands on its own. Together they give you the full picture of running a business.</p>${board()}</div></section>
-<section id="videos"><div class="wrap"><h2>See a game come to life</h2><p class="lead">Outpost is one of the games you can watch before you join. Start with the introduction at the top of this page, then see how the board is set up and how play unfolds.</p><div class="two">${[2, 3].map((i) => html`<div>${video(s[`video${i}`], s[`video${i}_title`])}<h3>${s[`video${i}_title`]}</h3></div>`)}</div></div></section>
-<section class="tint"><div class="wrap"><h2>How it works</h2><ol class="steps"><li><h3>Learn the rules</h3><p>Watch the rule video for your module so you arrive ready to play.</p></li><li><h3>Join your team</h3><p>You are placed in a cohort and a team. Agree on a plan together.</p></li><li><h3>Run the business</h3><p>Invest, trade, compete and adapt as the situation changes.</p></li><li><h3>Reflect and improve</h3><p>Check the standings, discuss what happened and take it into the next module.</p></li></ol></div></section>
-<section id="professor"><div class="wrap prof">${avatar()}<div><h2>Meet the professor</h2><h3>Prof. Mrityunjay Kumar Tiwary</h3><p class="muted">${PROFESSOR.role}</p><p>A finance scholar trained at IIM Bangalore, with experience in investment banking, Prof. Tiwary created a board-game elective at IIM Lucknow that was named its Most Unconventional Course. Business on Board grows from the same idea: make the decisions first, then connect them to the concepts.</p><ul class="chips"><li>IIM Bangalore</li><li>CFA</li><li>FRM</li><li>Investment banking experience</li></ul><p class="gap"><a class="more" href="/professor">Read his story</a></p></div></div></section>
-<section id="press" class="presshome"><div class="wrap"><h2>In the press</h2><p class="lead">What others have written about learning business through board games.</p>${press()}</div></section>
+<section><div class="wrap"><h2>How it works</h2><ol class="steps"><li><h3>Learn the rules</h3><p>Watch the rule video for your module so you arrive ready to play.</p></li><li><h3>Join your team</h3><p>You are placed in a cohort and a team. Agree on a plan together.</p></li><li><h3>Run the business</h3><p>Invest, trade, compete and adapt as the situation changes.</p></li><li><h3>Reflect and improve</h3><p>Check the standings, discuss what happened and take it into the next module.</p></li></ol></div></section>
+<section id="professor" class="tint"><div class="wrap prof">${avatar()}<div><h2>Meet the professor</h2><h3>Prof. Mrityunjay Kumar Tiwary</h3><p class="muted">${PROFESSOR.role}</p><p>A finance scholar trained at IIM Bangalore, with experience in investment banking, Prof. Tiwary created a board-game elective at IIM Lucknow that was named its Most Unconventional Course. Business on Board grows from the same idea: make the decisions first, then connect them to the concepts.</p><ul class="chips"><li>IIM Bangalore</li><li>CFA</li><li>FRM</li><li>Investment banking experience</li></ul><p class="gap"><a class="more" href="/professor">Read his story</a></p></div></div></section>
+<section id="press"><div class="wrap"><h2>In the press</h2><p class="lead">What others have written about learning business through board games.</p>${press()}</div></section>
 ${quotes.length ? html`<section id="testimonials" class="tint"><div class="wrap"><h2>What participants say</h2><div class="quotes">${quotes.map(quoteCard)}</div><a class="more" href="/testimonials">Read all testimonials</a></div></section>`
     : html`<section id="testimonials" class="tint"><div class="wrap"><h2>What participants say</h2><p class="lead">Testimonials from our cohorts will appear here soon.</p></div></section>`}
 <section id="faq"><div class="wrap narrow"><h2>Frequently asked questions</h2>${FAQ.map(([q, a]) => html`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`)}</div></section>${cta()}`;
@@ -36,14 +45,15 @@ ${quotes.length ? html`<section id="testimonials" class="tint"><div class="wrap"
 const head = (h, p) => html`<section class="pagehead"><div class="wrap"><h1>${h}</h1><p>${p}</p></div></section>`;
 
 export const modules = () => html`${head('Five modules. One connected business.', 'Start with the whole picture, sharpen the skills that matter, then bring it all back together.')}
-<section><div class="wrap list">${MODULES.map((m) => html`<article class="mod t${m.id}"><div class="tile">${num(m.id)}</div><div><h2><a href="/modules/${m.slug}">${m.title}</a></h2><p>${m.summary}</p><p class="muted">Focus: ${m.themes.join(', ')}</p></div><a class="btn ghost" href="/modules/${m.slug}">View module</a></article>`)}</div></section>${cta()}`;
+<section><div class="wrap list">${MODULES.map((m) => html`<article class="mod t${m.id}"><div class="tile">${num(m.id)}</div><div><h2><a href="/modules/${m.slug}">${m.title}</a></h2><p class="focus">${m.themes.join(' + ')}</p><p>${m.summary}</p><p class="muted">Game: ${m.inside[1][1]}. Case: ${m.inside[2][1]}.</p></div><a class="btn ghost" href="/modules/${m.slug}">View module</a></article>`)}</div></section>${cta()}`;
 
 export const moduleDetail = (m) => {
   const prev = MODULES[m.id - 2], next = MODULES[m.id];
-  return html`<section class="pagehead t${m.id}"><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/modules">Modules</a> / Module ${num(m.id)}</nav><h1>${m.title}</h1><p>${m.line}</p><a class="btn light" href="/enquire?module=${m.id}">Enquire about this module</a></div></section>
+  return html`<section class="pagehead t${m.id}"><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/modules">Modules</a> / Module ${num(m.id)}</nav><h1>${m.title}</h1><p class="focus">${m.themes.join(' + ')}</p><p>${m.line}</p><a class="btn light" href="/enquire?module=${m.id}">Enquire about this module</a></div></section>
 <section><div class="wrap split"><div><h2>About this module</h2><p class="lead">${m.summary}</p><h3>Questions you’ll face</h3><ul class="asks">${m.questions.map((q) => html`<li>${q}</li>`)}</ul></div>
 <div class="panel"><h3>What you’ll practise</h3><ul class="ticks">${m.practise.map((q) => html`<li>${q}</li>`)}</ul><h3>Skills</h3><ul class="chips">${m.skills.map((q) => html`<li>${q}</li>`)}</ul></div></div></section>
-<section class="tint"><div class="wrap"><h2>What you get inside</h2><div class="three"><div><h3>Rule video</h3><p>A clear walkthrough of how the module is played, available when you log in.</p></div><div><h3>Your team</h3><p>A place in a cohort team, with your teammates listed in your account.</p></div><div><h3>Game standing</h3><p>Your points, your team’s position and how the cohort compares.</p></div></div>
+<section class="tint"><div class="wrap"><h2>What’s inside</h2><p class="lead">Learn the rules, play the game, then work out why it went the way it did.</p><ul class="inside">${m.inside.map(([type, t, d]) => html`<li><span>${type}</span><div><h3>${t}</h3><p>${d}</p></div></li>`)}</ul></div></section>
+<section><div class="wrap"><h2>With every module</h2><div class="three"><div><h3>Your team</h3><p>A place in a cohort team, with your teammates listed in your account.</p></div><div><h3>Game standing</h3><p>Your points, your team’s position and how the cohort compares.</p></div><div><h3>Your progress</h3><p>A clear view of what you have finished and what comes next.</p></div></div>
 <nav class="pager" aria-label="More modules">${prev ? html`<a href="/modules/${prev.slug}">← ${prev.title}</a>` : html`<span></span>`}${next ? html`<a href="/modules/${next.slug}">${next.title} →</a>` : ''}</nav></div></section>`;
 };
 
@@ -94,13 +104,13 @@ export const standings = ({ cohorts, cohort, mod, players, teams }) => html`${he
 ${players.length ? html`<div class="${mod ? 'split wideleft' : ''}"><div><h3>${mod ? 'Player standings' : 'Overall player standings'}</h3>${standingsTable(players, { showTeam: Boolean(mod) })}</div>${mod && teams.length ? html`<div><h3>Team standings</h3>${teamTable(teams)}</div>` : ''}</div><p class="fine">${mod ? 'Team position uses the average points of its members.' : 'Overall points are added across modules, so players taking more modules can score higher. Choose a module for a like-for-like comparison.'}</p>` : empty('No results recorded yet', 'Scores will show here after play is complete.')}`}</div></section>`;
 
 export const testimonials = (rows) => html`${head('What participants say', 'Stories from people who have taken their seat at the table.')}
-<section><div class="wrap">${rows.length ? html`<div class="quotes">${rows.map(quoteCard)}</div>` : empty('Stories are on their way', 'We will share words from our participants here soon.', html`<a class="btn" href="/#videos">Watch the videos</a>`)}</div></section>${cta()}`;
+<section><div class="wrap">${rows.length ? html`<div class="quotes">${rows.map(quoteCard)}</div>` : empty('Stories are on their way', 'We will share words from our participants here soon.', html`<a class="btn" href="/modules">Explore the modules</a>`)}</div></section>${cta()}`;
 
 export const privacy = (s) => html`${head('Privacy notice', 'What we collect, why, and the choices you have.')}<section><div class="wrap narrow prose">
 <h2>What we collect</h2><p>When you send a request, we store your name, email, organisation and message. If you enrol, we also store your plan, modules, cohort, team, points and progress.</p>
 <h2>How we use it</h2><p>We use it to answer your request, run the course and show standings. We do not sell your information.</p>
 <h2>Public standings</h2><p>Cohort standings are visible to everyone. By default we show your first name and last initial. You can choose your full name or hide your name at any time from your profile.</p>
-<h2>Cookies and videos</h2><p>We use one cookie to keep you logged in. Video thumbnails load from YouTube, and pressing play loads YouTube’s player, which follows YouTube’s own privacy terms.</p>
+<h2>Cookies and videos</h2><p>We use one cookie to keep you logged in. Videos inside participant accounts come from YouTube. Their thumbnails load from YouTube, and pressing play loads YouTube’s player, which follows YouTube’s own privacy terms.</p>
 <h2>Your choices</h2><p>To see, correct or delete your information, ${s.contact_email ? html`write to <a href="mailto:${s.contact_email}">${s.contact_email}</a>` : html`<a href="/enquire">contact the course team</a>`}.</p></div></section>`;
 
 export const message = (h, p, to = '/', label = 'Back to home') => html`<section><div class="wrap narrow center"><h1>${h}</h1><p class="lead">${p}</p><a class="btn" href="${to}">${label}</a></div></section>`;

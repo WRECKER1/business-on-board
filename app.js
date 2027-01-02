@@ -126,7 +126,7 @@ export function createApp(db, { demo = false, trustProxy = false, siteUrl = '' }
   const cohortOf = async (u) => (u.cohort_id ? await db.get('SELECT * FROM cohorts WHERE id = ?', u.cohort_id) : null);
   const show = (res, title, body) => res.show({ title, side: portal.SIDE, body });
   P.get('/', async (req, res) => show(res, 'My learning', portal.overview({ user: req.user, cohort: await cohortOf(req.user), mine: await mineOf(req.user.id), news: await db.all('SELECT * FROM announcements WHERE cohort_id IS NULL OR cohort_id = ? ORDER BY id DESC LIMIT 10', req.user.cohort_id) })));
-  P.get('/resources', async (req, res) => show(res, 'Resources', portal.resources({ mine: await mineOf(req.user.id) })));
+  P.get('/resources', async (req, res) => show(res, 'Resources', portal.resources({ mine: await mineOf(req.user.id), settings: req.settings })));
   P.get('/resources/:id', async (req, res) => {
     const m = moduleById(int(req.params.id));
     if (!m) return notFound(res);

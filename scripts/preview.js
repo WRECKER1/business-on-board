@@ -44,6 +44,8 @@ for (const [key, text] of pages) {
   const html = text
     .replace('<h1>Log in</h1>', `<h1>Log in</h1>${chooser}`)
     .replace(/<div class="demo">.*?<\/div>/, '')
+    .replace(/<div class="video[^>]*>.*?<\/a><\/div>/g, '<div class="video novideo">Videos play on the real site after login</div>')
+    .replace(/https:\/\/(www\.)?youtu(\.be|be\.com)\/[^"<\s]*/g, 'https://youtu.be/hidden-in-preview')
     .replace('<link rel="icon"', '<meta name="robots" content="noindex"><link rel="icon"')
     .replace(/<script src="\/app\.js[^>]*><\/script>/, (tag) => `${tag}<script src="/preview.js" data-base="${base}" defer></script>`)
     .replace(/\b(href|src|action)="(\/[^"]*)"/g, (_m, a, h) => {
@@ -51,6 +53,7 @@ for (const [key, text] of pages) {
       const hash = h.includes('#') ? h.slice(h.indexOf('#')) : '', p = place(unesc(h));
       return a === 'action' ? `${a}="${h}"` : `${a}="${base}${pages.has(p) ? p : p.replace(/[^/]+\/$/, '')}${hash}"`;
     });
+  if (/ytimg|data-video|youtube\.com\/watch/.test(html)) throw new Error(`A video is still in the preview: ${key}`);
   const file = join(out, key, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);

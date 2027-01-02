@@ -19,7 +19,8 @@ export const overview = ({ user, cohort, mine, news }) => {
 <h2>Announcements</h2>${news.length ? news.map((n) => html`<article class="news"><h3>${n.title}</h3><time>${fmtDate(n.created_at.slice(0, 10))}</time><p>${n.body}</p></article>`) : html`<p class="muted">Nothing new right now. Course updates will appear here.</p>`}`;
 };
 
-export const resources = ({ mine }) => html`<h1>Resources</h1><p class="lead">Open a module for its rule video, materials and game standing.</p>${moduleCards(mine)}${mine.length < 5 ? html`<p>Want more modules? <a href="/enquire?plan=${mine.length < 3 ? 'intermediate' : 'advanced'}">Ask about upgrading</a>.</p>` : ''}`;
+export const resources = ({ mine, settings: s }) => html`<h1>Resources</h1><p class="lead">Open a module for its rule video, materials and game standing.</p>${moduleCards(mine)}${mine.length < 5 ? html`<p>Want more modules? <a href="/enquire?plan=${mine.length < 3 ? 'intermediate' : 'advanced'}">Ask about upgrading</a>.</p>` : ''}
+<h2>Introduction videos</h2><p>See how a game is set up and played before your first session.</p><div class="intro">${[1, 2, 3].map((i) => html`<div>${video(s[`video${i}`], s[`video${i}_title`])}<h3>${s[`video${i}_title`]}</h3></div>`)}</div>`;
 
 export const locked = (m) => html`<h1>${m.title}</h1>${empty('This module is not in your plan', 'Send us a request if you would like to add it.', html`<a class="btn" href="/enquire?plan=advanced">Ask about upgrading</a>`)}`;
 
