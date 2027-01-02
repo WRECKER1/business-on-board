@@ -31,7 +31,7 @@ The real site starts empty: no sample people, scores or testimonials.
 
 ## How enrolment works
 
-1. A visitor sends a request from the Pricing page. It appears in **Admin > Requests**.
+1. A visitor picks one, three or five modules on the Pricing page and sends a request. It appears in **Admin > Requests**.
 2. Use **Draft price email** to reply with the fee. Prices are never stored or shown on the site.
 3. Choose the modules and cohort, then **Create login**. The participant gets a temporary password and must change it at first login.
 

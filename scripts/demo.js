@@ -34,7 +34,7 @@ const V = ['lCmxSR-JHkI', 'XCqTNhNm2FM', 'NaEwDa8kF5o'];
 for (let m = 1; m <= 5; m++) await db.run("INSERT INTO resources (module_id, kind, title, description, url) VALUES (?, 'rule_video', ?, 'Placeholder video. Replace it with the rule video for this module.', ?)", m, `Sample rule video: module ${m}`, `https://youtu.be/${V[m % 3]}`);
 await db.run("INSERT INTO announcements (title, body) VALUES ('Sample announcement', 'Module 4 begins next week. Watch the rule video before you arrive.')");
 for (let i = 1; i <= 3; i++) await db.run('INSERT INTO testimonials (name, role, quote, published) VALUES (?, ?, ?, 1)', `Sample participant ${i}`, 'Placeholder', 'This is placeholder text. A real participant’s words will go here once you add them from the admin area.');
-await db.run("INSERT INTO requests (name, email, organisation, plan, message) VALUES ('Sample Visitor', 'visitor@example.com', 'Sample College', 'intermediate', 'I would like to know more about strategy and negotiation.')");
+await db.run("INSERT INTO requests (name, email, organisation, plan, modules, message) VALUES ('Sample Visitor', 'visitor@example.com', 'Sample College', 'intermediate', '2,3,4', 'When does the next cohort start?')");
 
 const port = process.env.PORT || 3000;
 createApp(db, { demo: true }).listen(port, '127.0.0.1', () => console.log(`Demo running at http://localhost:${port}\n  Admin:       admin@example.com / ${PW}\n  Participant: participant@example.com / ${PW}`));

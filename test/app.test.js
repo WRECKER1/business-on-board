@@ -45,7 +45,13 @@ test('private areas need a login, and forms from other sites are refused', async
 });
 
 test('request, approval, first login, scores and standings', async () => {
-  assert.equal((await client()('/enquire', { name: '<b>Ann</b> Lee', email: 'ann@x.co', plan: 'base', message: 'hi' })).to, '/enquire/sent');
+  assert.equal((await client()('/enquire', { name: '<b>Ann</b> Lee', email: 'ann@x.co', plan: 'base', modules: '2', message: 'hi' })).to, '/enquire/sent');
+  assert.equal((await db.get('SELECT modules FROM requests')).modules, '2');
+  // the picker's choice arrives ticked, "All 5" needs no ticks, and too many are refused
+  const ticked = async (q) => [...(await client()(`/enquire?${q}`)).text.matchAll(/name="modules" value="(\d)"[^>]*checked/g)].map((m) => m[1]).join();
+  assert.equal(await ticked('plan=intermediate&modules=4&modules=2&modules=9'), '2,4');
+  assert.equal(await ticked('plan=advanced'), '1,2,3,4,5');
+  assert.equal((await client()('/enquire', [['name', 'B'], ['email', 'b@x.co'], ['plan', 'base'], ['modules', '1'], ['modules', '2']])).status, 400);
   assert.equal((await admin('/login', { email: 'ADMIN@x.co', password: 'admin-password' })).to, '/admin');
   const list = await admin('/admin/requests');
   assert.match(list.text, /&lt;b&gt;Ann/); assert.doesNotMatch(list.text, /<b>Ann/);

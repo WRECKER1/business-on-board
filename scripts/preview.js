@@ -51,7 +51,7 @@ for (const [key, text] of pages) {
     .replace(/\b(href|src|action)="(\/[^"]*)"/g, (_m, a, h) => {
       if (isFile(h)) return `${a}="${base}${h.slice(1)}"`;
       const hash = h.includes('#') ? h.slice(h.indexOf('#')) : '', p = place(unesc(h));
-      return a === 'action' ? `${a}="${h}"` : `${a}="${base}${pages.has(p) ? p : p.replace(/[^/]+\/$/, '')}${hash}"`;
+      return a === 'action' ? `${a}="${h}"` : `${a}="${base}${pages.has(p) ? p : p.replace(/[^/]+\/$/, '')}${/^\/enquire\?/.test(h) ? h.slice(8) : ''}${hash}"`;
     });
   if (/ytimg|data-video|youtube\.com\/watch/.test(html)) throw new Error(`A video is still in the preview: ${key}`);
   const file = join(out, key, 'index.html');
@@ -70,12 +70,19 @@ const say = (text) => {
   const w = document.createElement('div'); w.className = 'wrap'; w.textContent = text; f.append(w);
   document.querySelector('.top').append(f);
 };
+if (location.pathname === base + 'enquire/' && location.search) {
+  const q = new URLSearchParams(location.search), on = (name) => document.querySelectorAll('[name="' + name + '"]').forEach((i) => { i.checked = q.getAll(name).includes(i.value); });
+  if (q.has('plan')) on('plan');
+  on('modules');
+  dispatchEvent(new Event('pageshow'));
+}
 document.addEventListener('submit', (e) => {
   if (e.defaultPrevented) return;
   e.preventDefault();
   const form = e.target, data = new FormData(form), action = form.getAttribute('action');
   if (action === '/login') location.href = base + (/^admin/i.test(data.get('email')) ? 'admin/' : 'portal/');
   else if (action === '/logout') location.href = base;
+  else if (action === '/enquire' && form.method === 'get') location.href = base + 'enquire/?' + new URLSearchParams(data);
   else if (action === '/enquire') say('This is a preview, so your request was not sent.');
   else if (!form.method || form.method === 'get') {
     const root = location.pathname.slice(base.length).match(/^(standings|admin\\/cohorts\\/\\d+)\\//);

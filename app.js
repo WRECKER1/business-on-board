@@ -61,19 +61,24 @@ export function createApp(db, { demo = false, trustProxy = false, siteUrl = '' }
     res.show({ title: 'Cohort standings', body: pub.standings({ cohorts, cohort, mod, players: cohort ? await playerStandings(db, cohort.id, mod?.id) : [], teams: cohort && mod ? await teamStandings(db, cohort.id, mod.id) : [] }) });
   });
 
-  app.get('/enquire', async (req, res) => {
-    const m = moduleById(int(req.query.module));
-    res.show({ title: 'Send a request', body: pub.enquire({ contact: req.settings.contact_email, v: { plan: pick(req.query.plan, PLANS, 'base'), message: m ? `I am interested in Module ${num(m.id)}: ${m.title}.` : '', name: req.user?.name, email: req.user?.email, organisation: req.user?.organisation } }) });
-  });
+  const readModules = (b) => [...new Set([b.modules ?? []].flat().map(Number))].filter(moduleById).sort();
+  /** A visitor's plan and modules. They may send fewer than the plan allows and settle the rest by email. */
+  const readChoice = (b, fallback) => {
+    const plan = pick(b.plan, PLANS, fallback);
+    return { plan, modules: PLANS[plan]?.count === MODULES.length ? MODULES.map((m) => m.id) : readModules(b) };
+  };
+  app.get('/enquire', async (req, res) => res.show({ title: 'Send a request', body: pub.enquire({ contact: req.settings.contact_email, v: { ...readChoice(req.query, 'base'), name: req.user?.name, email: req.user?.email, organisation: req.user?.organisation } }) }));
   const enquiries = limiter(db, 'enquire', 5, 60);
   app.post('/enquire', async (req, res) => {
     if (req.body.website) return res.redirect(303, '/enquire/sent'); // spam trap
-    const v = { name: str(req.body.name, 100).replace(/[\r\n]+/g, ' '), email: str(req.body.email), organisation: str(req.body.organisation, 150), plan: pick(req.body.plan, PLANS, null), message: str(req.body.message, 2000) };
+    const v = { name: str(req.body.name, 100).replace(/[\r\n]+/g, ' '), email: str(req.body.email), organisation: str(req.body.organisation, 150), ...readChoice(req.body, null), message: str(req.body.message, 2000) };
     const fail = (code, error) => res.status(code).show({ title: 'Send a request', body: pub.enquire({ v, error, contact: req.settings.contact_email }) });
     if (!v.name || !isEmail(v.email) || !v.plan) return fail(400, 'Please enter your name, a valid email address and a plan.');
+    const { name: planName, count } = PLANS[v.plan];
+    if (v.modules.length > count) return fail(400, `The ${planName} plan covers ${count} ${count === 1 ? 'module' : 'modules'}. You picked ${v.modules.length}.`);
     if (await enquiries.hit(req.ip)) return fail(429, 'You have sent several requests recently. Please try again in an hour.');
-    const { lastInsertRowid: id } = await db.run('INSERT INTO requests (name, email, organisation, plan, message) VALUES (?, ?, ?, ?, ?)', v.name, v.email, v.organisation, v.plan, v.message);
-    await sendMail({ to: req.settings.contact_email, replyTo: v.email, subject: `New request: ${v.name}, ${PLANS[v.plan].name} plan`, text: `Name: ${v.name}\nEmail: ${v.email}\nOrganisation: ${v.organisation || '-'}\nPlan: ${PLANS[v.plan].name}\n\n${v.message}\n\nReview: ${base(req)}/admin/requests/${id}` });
+    const { lastInsertRowid: id } = await db.run('INSERT INTO requests (name, email, organisation, plan, modules, message) VALUES (?, ?, ?, ?, ?, ?)', v.name, v.email, v.organisation, v.plan, v.modules.join(','), v.message);
+    await sendMail({ to: req.settings.contact_email, replyTo: v.email, subject: `New request: ${v.name}, ${planName} plan`, text: `Name: ${v.name}\nEmail: ${v.email}\nOrganisation: ${v.organisation || '-'}\nPlan: ${planName}\nModules: ${v.modules.map((m) => moduleById(m).title).join(', ') || 'Not chosen yet'}\n\n${v.message}\n\nReview: ${base(req)}/admin/requests/${id}` });
     return res.redirect(303, '/enquire/sent'); // last, because hosts may pause the site once it has replied
   });
   app.get('/enquire/sent', async (req, res) => res.show({ title: 'Request sent', body: pub.thanks() }));
@@ -154,7 +159,7 @@ export function createApp(db, { demo = false, trustProxy = false, siteUrl = '' }
 
   const readEnrolment = async (b) => {
     const plan = pick(b.plan, PLANS, 'base');
-    const modules = [...new Set([b.modules ?? []].flat().map(Number))].filter(moduleById);
+    const modules = readModules(b);
     return { plan, modules, cohort_id: await validCohort(b.cohort_id), error: modules.length === PLANS[plan].count ? null : `Choose exactly ${PLANS[plan].count} ${PLANS[plan].count === 1 ? 'module' : 'modules'} for the ${PLANS[plan].name} plan.` };
   };
   const credText = (req, u, pw, isReset) => `Dear ${u.name},\n\n${isReset ? 'Your Business on Board password has been reset.' : 'Welcome to Business on Board. Your account is ready.'}\n\nLog in: ${base(req)}/login\nEmail: ${u.email}\nTemporary password: ${pw}\n\nYou will be asked to choose your own password when you first log in.\n\nRegards,\nBusiness on Board`;
